@@ -179,7 +179,7 @@
   </url>
   <url>
     <loc>https://www.taploop.com.mx/blog.html</loc>
-    <lastmod>2026-09-21</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://www.taploop.com.mx/blog-que-es-una-tarjeta-nfc.html</loc>
@@ -363,6 +363,111 @@
     <lastmod>2026-11-16</lastmod>
     <image:image>
       <image:loc>https://www.taploop.com.mx/assets/image/productos/producto1pvc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-tarjeta-nfc-resenas-google-guia.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-como-obtener-enlace-resenas-google.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/google-maps-celular.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-como-conseguir-mas-resenas-google.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/restaurante.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-resenas-google-restaurantes.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/restaurante.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-resenas-google-barberias-esteticas.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/barberia.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-resenas-google-consultorios-clinicas.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/consultorio-dental.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-resenas-google-seo-local.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/google-maps-celular.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-como-responder-resenas-google.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/google-maps-celular.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-tarjeta-nfc-vs-qr-vs-placa-resenas.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/nfc-tags.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-noticia-google-maps-resenas-falsas-2025.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/google-maps-celular.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-noticia-ftc-prohibe-resenas-falsas.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/ftc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-noticia-reino-unido-google-advertencias-resenas-falsas.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/google-maps-celular.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-noticia-nfc-release-15-alcance-2cm.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/nfc-tags.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-noticia-apple-abre-nfc-iphone.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/terminal-pago.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/blog-noticia-pagos-sin-contacto-mexico.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/blog/pagos-sin-efectivo.webp</image:loc>
     </image:image>
   </url>
 </urlset>
