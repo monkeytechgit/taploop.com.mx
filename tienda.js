@@ -255,7 +255,7 @@
   const header = document.querySelector('.site-header');
 
   const buildAnnouncementBar = () => {
-    if (!header || header.querySelector('.announce-bar')) return;
+    if (!header?.hasAttribute('data-announcement-bar') || header.querySelector('.announce-bar')) return;
     const items = ANNOUNCEMENTS.map(([icon, text]) => (
       `<span class="announce-bar__item"><i aria-hidden="true" class="fa-solid ${icon}"></i>${text}</span>`
     )).join('');
@@ -801,6 +801,7 @@
       handleCheckout();
     });
 
+    qtyInput.value = qtyInput.defaultValue;
     update();
     trackMeta('ViewContent', {
       value: product.single,
@@ -824,7 +825,7 @@
     const options = root.querySelectorAll('[data-pack-option]');
     const linksInput = root.querySelector('[data-review-links]');
     const clampPacks = (value) => Math.min(Math.max(parseInt(value, 10) || 1, 1), MAX_PACKS);
-    const selectedPack = () => Number(root.querySelector('[data-pack-option]:checked')?.value || 5);
+    const selectedPack = () => Number(root.querySelector('[data-pack-option]:checked')?.value || 1);
 
     const update = () => {
       const pack = selectedPack();
@@ -884,6 +885,8 @@
       handleCheckout();
     });
 
+    qtyInput.value = qtyInput.defaultValue;
+    options.forEach((option) => { option.checked = option.defaultChecked; });
     update();
     trackMeta('ViewContent', {
       value: product.packs[1].price,
