@@ -3036,7 +3036,8 @@ body.store-layer-open { overflow: hidden; }
 .pdp-buy { display: grid; gap: 18px; }
 .pdp-shipping-line { margin: 0; color: #333; font-size: 15px; text-align: center; }
 .pdp-shipping-line i { margin-right: 8px; color: var(--orange); }
-.pdp-title { margin: 0; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.08; letter-spacing: -.5px; }
+.pdp-title,
+.product-detail-copy .pdp-buy .pdp-title { margin: 0; font-size: clamp(26px, 2.2vw, 32px); line-height: 1.15; letter-spacing: -.4px; }
 .pdp-rating { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; width: fit-content; margin-top: -6px; color: #555; font-size: 15px; }
 .pdp-rating__stars { color: #f5a623; font-size: 19px; letter-spacing: 2px; }
 .pdp-rating strong { color: #111; }
@@ -3601,7 +3602,8 @@ button:disabled,
   /* Encabezado y precio */
   .pdp-buy { gap: 16px; }
   .pdp-shipping-line { font-size: 14px; }
-  .pdp-title { font-size: clamp(26px, 7.4vw, 32px); }
+  .pdp-title,
+  .product-detail-copy .pdp-buy .pdp-title { font-size: clamp(22px, 6.2vw, 26px); }
   .pdp-rating { flex-wrap: nowrap; gap: 6px; margin-top: -4px; font-size: 13.5px; white-space: nowrap; }
   .pdp-rating__stars { font-size: 15px; letter-spacing: 1px; }
   .pdp-price-row { gap: 8px 12px; }
