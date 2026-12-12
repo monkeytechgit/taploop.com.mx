@@ -102,7 +102,7 @@
   </url>
   <url>
     <loc>https://www.taploop.com.mx/para-equipos.html</loc>
-    <lastmod>2026-12-02</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <image:image>
       <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-hero.webp</image:loc>
     </image:image>
@@ -312,7 +312,7 @@
   </url>
   <url>
     <loc>https://www.taploop.com.mx/tarjeta-nfc-resenas-google.html</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <image:image>
       <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
     </image:image>
@@ -525,6 +525,132 @@
     <lastmod>2026-12-02</lastmod>
     <image:image>
       <image:loc>https://www.taploop.com.mx/assets/images/blog/pagos-sin-efectivo.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/soluciones.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-hero.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-nfc-farmaceuticas.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-caso-corporativo.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-representante-medico.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-perfiles-individuales.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-nfc-sector-electrico.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-caso-comercial.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-metalicas-servicios-profesionales.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/hero-tarjeta-metalica.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-abogados.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/hero2-tarjeta-metalica.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-nfc-construccion-industria.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-implementacion-intro.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-nfc-logistica-aduanas.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-con-taploop.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-nfc-tecnologia-b2b.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/plataforma-analitica.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-nfc-fuerza-de-ventas.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/para-equipos-opcion-pvc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-vendedores-de-ruta.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/solucion-pvc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-nfc-energia.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/images/por-que-elegir-taploop.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjetas-resenas-google-sucursales.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-resenas-google-restaurantes.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-resenas-google-clinicas.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-resenas-google-talleres-agencias.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-resenas-google-hoteles.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.taploop.com.mx/tarjeta-resenas-google-barberias.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://www.taploop.com.mx/assets/image/productos/google-nfc.webp</image:loc>
     </image:image>
   </url>
 </urlset>
