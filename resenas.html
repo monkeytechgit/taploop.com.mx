@@ -311,7 +311,6 @@ src="https://www.facebook.com/tr?id=1598253014950484&ev=PageView&noscript=1"
 <h1 id="titulo-resenas-clientes">Reseñas de tarjetas NFC TapLoop</h1>
 <p>Tarjetas reales que entregamos a empresas en México y lo que cada cliente resolvió con ellas. Por privacidad no mostramos nombres, solo la empresa.</p>
 </div>
-<div class="review-filters" role="group" aria-label="Filtrar reseñas"><button type="button" class="is-active" data-review-filter="all">Todas <span>20</span></button><button type="button" data-review-filter="metal">Metálicas <span>13</span></button><button type="button" data-review-filter="pvc">PVC <span>7</span></button></div>
 <div class="review-gallery-grid" aria-label="Reseñas de clientes TapLoop">
 <figure class="review-media-card" data-review-type="metal"><img alt="Tarjeta NFC metálica TapLoop personalizada para Grupo Blester · AEB" decoding="async" loading="eager" src="assets/resenas/resena-metal.webp" width="800" height="800"/><figcaption><span class="review-stars" aria-label="5 estrellas">★★★★★</span><strong>Cliente anónimo · Grupo Blester · AEB</strong><small>Tarjeta NFC metálica · Dirección general</small><p>“Necesitábamos que el logo del grupo y el de la alianza convivieran en una sola tarjeta sin que se viera saturada. Nos mandaron dos propuestas y la segunda quedó perfecta. El grabado se ve muy fino.”</p></figcaption></figure>
 <figure class="review-media-card" data-review-type="pvc"><img alt="Tarjeta NFC PVC TapLoop personalizada para Liomont" decoding="async" loading="eager" src="assets/resenas/resena-pvc3.webp" width="800" height="800"/><figcaption><span class="review-stars" aria-label="5 estrellas">★★★★★</span><strong>Cliente anónimo · Liomont</strong><small>Tarjeta NFC PVC · Equipo de representantes</small><p>“Pedimos tarjetas para varios representantes. Mandamos los datos en una hoja de cálculo y cada tarjeta llegó con su perfil ya configurado; no tuvimos que capturar nada nosotros.”</p></figcaption></figure>
@@ -381,14 +380,5 @@ src="https://www.facebook.com/tr?id=1598253014950484&ev=PageView&noscript=1"
 </footer>
 <script defer src="script.js"></script>
 <script defer src="tienda.js"></script>
-<script>
-document.querySelectorAll('[data-review-filter]').forEach(function (btn) {
-  btn.addEventListener('click', function () {
-    var type = btn.getAttribute('data-review-filter');
-    document.querySelectorAll('[data-review-filter]').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
-    document.querySelectorAll('.review-gallery-grid [data-review-type]').forEach(function (c) { c.hidden = type !== 'all' && c.getAttribute('data-review-type') !== type; });
-  });
-});
-</script>
 </body>
 </html>

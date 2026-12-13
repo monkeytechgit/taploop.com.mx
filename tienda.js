@@ -887,6 +887,12 @@
 
     qtyInput.value = qtyInput.defaultValue;
     options.forEach((option) => { option.checked = option.defaultChecked; });
+    // Paquete preseleccionado desde un enlace (?pack=5).
+    const urlPack = new URLSearchParams(window.location.search).get('pack');
+    if (urlPack && product.packs[urlPack]) {
+      const preset = root.querySelector(`[data-pack-option][value="${urlPack}"]`);
+      if (preset) preset.checked = true;
+    }
     update();
     trackMeta('ViewContent', {
       value: product.packs[1].price,

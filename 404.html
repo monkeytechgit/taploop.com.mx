@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="es-MX">
+ <head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Página no encontrada | TapLoop</title>
+  <meta name="robots" content="noindex, follow"/>
+  <meta name="theme-color" content="#ff5b43"/>
+  <link rel="icon" type="image/webp" href="/assets/images/favicon.webp"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet"/>
+  <link href="/style.css" rel="stylesheet"/>
+  <script>
+  // Rescata URLs antiguas (tienda anterior, mayúsculas, rutas sin .html) y las manda a su página actual.
+  (function () {
+    var p = location.pathname.toLowerCase().replace(/\/+$/, '');
+    var go = null;
+    if (/^\/(collections|shop|tienda|catalogo)/.test(p)) go = '/tarjetas-nfc.html';
+    else if (/^\/products?\//.test(p)) go = /metal/.test(p) ? '/tarjeta-digital-nfc-metalica-taploop.html' : /(google|resena|review)/.test(p) ? '/tarjeta-nfc-resenas-google.html' : '/tarjeta-digital-nfc-taploop.html';
+    else if (/^\/pages\/(contact|contacto)/.test(p)) go = '/contacto-redes.html';
+    else if (/^\/pages\/(about|nosotros|quienes)/.test(p)) go = '/quienes-somos.html';
+    else if (/^\/(cart|carrito|checkout)/.test(p)) go = '/tarjetas-nfc.html';
+    else if (/^\/blogs?\//.test(p)) go = '/blog.html';
+    else if (p && !/\.[a-z0-9]+$/.test(p)) go = p + '.html';
+    if (go && go !== location.pathname) {
+      if (go === p + '.html') {
+        fetch(go, { method: 'HEAD' }).then(function (r) { if (r.ok) location.replace(go + location.search + location.hash); }).catch(function () {});
+      } else location.replace(go + location.search + location.hash);
+    }
+  })();
+  </script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1598253014950484');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" alt="" style="display:none"
+src="https://www.facebook.com/tr?id=1598253014950484&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+ </head>
+ <body class="teams-page">
+  <header class="site-header">
+   <div class="container nav-wrap">
+    <a aria-label="TapLoop inicio" class="brand" href="/">
+     <img alt="TapLoop" decoding="async" loading="lazy" src="/assets/images/taploop-logo.webp"/>
+    </a>
+    <button aria-controls="main-nav" aria-expanded="false" aria-label="Abrir men&uacute;" class="nav-toggle" type="button">
+     <span>
+     </span>
+     <span>
+     </span>
+     <span>
+     </span>
+    </button>
+    <nav aria-label="Navegaci&oacute;n principal" class="main-nav" id="main-nav">
+     <a href="/">
+      Inicio
+     </a>
+     <a href="/tarjetas-nfc.html">
+      Tarjetas NFC
+     </a>
+     <a href="/como-funciona.html">
+      C&oacute;mo funciona
+     </a>
+     <a href="/para-equipos.html">
+      Para equipos
+     </a>
+     <a href="/blog.html">Blog</a>
+<a href="/resenas.html">
+      Reseñas
+     </a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#cotizacion">
+     Solicitar cotizaci&oacute;n
+     <i aria-hidden="true" class="fa-solid fa-arrow-up-right-from-square">
+     </i>
+    </a>
+   </div>
+  </header>
+  <main>
+   <section class="section not-found-section">
+    <div class="container narrow">
+     <p class="eyebrow">Error 404</p>
+     <h1>No encontramos esta página</h1>
+     <p class="lead">Es posible que la dirección haya cambiado. Estas son las páginas que más buscan nuestros clientes:</p>
+     <div class="not-found-grid">
+      <a href="/tarjeta-digital-nfc-taploop.html"><strong>Tarjeta NFC PVC</strong><span>A todo color, con tu logo</span></a>
+      <a href="/tarjeta-digital-nfc-metalica-taploop.html"><strong>Tarjeta NFC metálica</strong><span>Negro mate con grabado</span></a>
+      <a href="/tarjeta-nfc-resenas-google.html"><strong>Tarjeta para reseñas de Google</strong><span>Más reseñas con un toque</span></a>
+      <a href="/para-equipos.html"><strong>Tarjetas para equipos</strong><span>Un perfil por colaborador</span></a>
+      <a href="/soluciones.html"><strong>Soluciones por industria</strong><span>Farma, industria, logística y más</span></a>
+      <a href="/blog.html"><strong>Blog y guías</strong><span>Todo sobre tarjetas NFC</span></a>
+     </div>
+     <div class="button-row sector-center-row"><a class="btn btn-primary" href="/">Ir al inicio <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></a><a class="btn btn-outline" href="https://wa.me/526643053834" rel="noopener noreferrer" target="_blank"><i aria-hidden="true" class="fa-brands fa-whatsapp"></i> Escríbenos</a></div>
+    </div>
+   </section>
+  </main>
+  <footer class="site-footer">
+   <div class="container footer-grid">
+    <div>
+     <a class="brand footer-brand" href="/">
+      <img alt="TapLoop" decoding="async" loading="lazy" src="/assets/images/taploop-logo.webp"/>
+     </a>
+     <p>
+      Tarjetas NFC y perfiles digitales personalizados para profesionales, equipos y empresas.
+     </p>
+    </div>
+    <div>
+     <h3>
+      Soluciones
+     </h3>
+     <a href="/tarjeta-digital-nfc-taploop.html">
+      Tarjeta NFC PVC
+     </a>
+     <a href="/tarjeta-digital-nfc-metalica-taploop.html">
+      Tarjeta NFC met&aacute;lica
+     </a>
+     <a href="/para-equipos.html">
+      Soluciones para equipos
+     </a>
+     <a href="/soluciones.html">Soluciones por industria</a>
+    </div>
+    <div>
+     <h3>
+      Informaci&oacute;n
+     </h3>
+     <a href="/como-funciona.html">
+      C&oacute;mo funciona
+     </a>
+     <a href="/tarjetas-nfc-mexico.html">Envíos en México</a>
+     <a href="#cotizacion">
+      Solicitar cotizaci&oacute;n
+     </a>
+    </div>
+    <div>
+     <h3>
+      Acerca de TapLoop
+     </h3>
+     <a href="/acerca-de-taploop.html">
+      Acerca de TapLoop
+     </a>
+     <a href="/quienes-somos.html">
+      Qui&eacute;nes somos
+     </a>
+     <a href="/que-hacemos.html">
+      Qu&eacute; hacemos
+     </a>
+     <a href="/experiencia-proyectos.html">
+      Experiencia y proyectos
+     </a>
+     <a href="/contacto-redes.html">
+      Datos de contacto y redes sociales
+     </a>
+    </div>
+    <div>
+     <h3>
+      Contacto
+     </h3>
+     <a href="mailto:info@taploop.com.mx">
+      info@taploop.com.mx
+     </a>
+     <a href="tel:+526643053834">
+      664 305 3834
+     </a>
+     <a href="https://instagram.com/taploop.mx" rel="noopener noreferrer" target="_blank">
+      Instagram
+     </a>
+     <a href="https://www.facebook.com/taploop" rel="noopener noreferrer" target="_blank">
+      Facebook
+     </a>
+    </div>
+   </div>
+   <div class="container footer-bottom">
+    <span>
+     &copy; 2026 TapLoop. Todos los derechos reservados.
+    </span>
+    <div>
+     <a href="/aviso-de-privacidad.html">
+      Aviso de privacidad
+     </a>
+     <a href="/terminos.html">
+      T&eacute;rminos y condiciones
+     </a>
+    </div>
+   </div>
+  </footer>
+  <script defer src="/script.js"></script>
+  <script defer src="/tienda.js"></script>
+ </body>
+</html>
