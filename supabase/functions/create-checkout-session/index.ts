@@ -120,7 +120,7 @@ const prepareItems = (rawItems: unknown): PreparedItem[] => {
   }
   for (const [productId, total] of Object.entries(cardTotals)) {
     if (total > MAX_CARDS_PER_PRODUCT) {
-      throw new CheckoutError('TEAM_QUOTE', `Para 10 o más ${CARD_PRODUCTS[productId as CardProductId].name.toLowerCase()} solicita una cotización de equipo.`);
+      throw new CheckoutError('TEAM_QUOTE', `El máximo en línea es de ${MAX_CARDS_PER_PRODUCT} piezas de ${CARD_PRODUCTS[productId as CardProductId].name.toLowerCase()}; para más solicita una cotización de equipo.`);
     }
   }
 

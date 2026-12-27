@@ -58,7 +58,8 @@
   const CARD_PRODUCTS = Object.values(PRODUCTS).filter((product) => !isPack(product));
 
   const TEAM_MIN = 10;
-  const MAX_QTY = TEAM_MIN - 1;
+  // 10 o más se pueden comprar en línea (precio de 5+); la cotización de equipo es solo una recomendación.
+  const MAX_QTY = 100;
   const CART_KEY = 'taploopCart:v1';
   const MAX_LOGO_BYTES = 10 * 1024 * 1024;
   const MAX_STORED_LOGO_BYTES = 1.5 * 1024 * 1024;
@@ -252,7 +253,7 @@
     const items = readCart();
     const item = items.find((entry) => entry.id === id);
     if (!item) return;
-    item.qty = Math.min(Math.max(1, item.qty + delta), isPack(PRODUCTS[item.product]) ? MAX_GOOGLE : 99);
+    item.qty = Math.min(Math.max(1, item.qty + delta), isPack(PRODUCTS[item.product]) ? MAX_GOOGLE : MAX_QTY);
     writeCart(items);
   };
 
@@ -493,7 +494,7 @@
     }).join('');
 
   const teamMarkup = (summary) => (Object.values(summary.totals).some((qty) => qty >= TEAM_MIN)
-    ? `<p class="cart-panel__team"><i aria-hidden="true" class="fa-solid fa-users"></i> Para ${TEAM_MIN} o más tarjetas tenemos precio de equipo. <button type="button" data-team-quote>Solicita cotización personalizada</button></p>`
+    ? `<p class="cart-panel__team"><i aria-hidden="true" class="fa-solid fa-users"></i> Puedes comprar aquí; si son ${TEAM_MIN} o más tarjetas, también puedes <button type="button" data-team-quote>solicitar una cotización de equipo</button>.</p>`
     : '');
 
   const renderCart = () => {
@@ -573,10 +574,6 @@
     if (checkingOut) return;
     const summary = cartSummary();
     if (!summary.lines.length) return;
-    if (Object.values(summary.totals).some((qty) => qty >= TEAM_MIN)) {
-      showCheckoutNotice(`<strong>Para ${TEAM_MIN} o más tarjetas de presentación</strong> tenemos precio de equipo. Ajusta la cantidad a ${MAX_QTY} o menos, o solicita tu cotización personalizada.`);
-      return;
-    }
 
     const button = cartDrawer.querySelector('[data-checkout]');
     const buttonHtml = button.innerHTML;
@@ -698,12 +695,12 @@
 
     root.querySelector('[data-qty-minus]').addEventListener('click', () => {
       qtyInput.value = clampQty(qtyInput.value) - 1;
-      teamHint.hidden = true;
+      teamHint.hidden = clampQty(qtyInput.value) < TEAM_MIN;
       update();
     });
     root.querySelector('[data-qty-plus]').addEventListener('click', () => {
       const current = clampQty(qtyInput.value);
-      teamHint.hidden = current < MAX_QTY;
+      teamHint.hidden = current + 1 < TEAM_MIN;
       qtyInput.value = current + 1;
       update();
     });
@@ -910,8 +907,10 @@
 
     qtyInput.value = qtyInput.defaultValue;
     options.forEach((option) => { option.checked = option.defaultChecked; });
-    // Cantidad preseleccionada desde un enlace (?pack=5).
-    const urlPack = parseInt(new URLSearchParams(window.location.search).get('pack'), 10);
+    // Cantidad preseleccionada desde un enlace (#pack=5; ?pack=5 se acepta por enlaces antiguos).
+    // Se usa # para que Google no rastree URLs duplicadas de la página del producto.
+    const hashPack = window.location.hash.match(/pack=(\d+)/);
+    const urlPack = parseInt(hashPack ? hashPack[1] : new URLSearchParams(window.location.search).get('pack'), 10);
     if (urlPack > 0) qtyInput.value = clampCards(urlPack);
     update();
     trackMeta('ViewContent', {

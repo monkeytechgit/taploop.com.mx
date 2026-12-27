@@ -74,8 +74,9 @@ export const googleTier = (totalCards: number): GoogleTier => (
 );
 
 // Tarjetas de presentación: el precio por pieza depende del total de esa tarjeta en el pedido.
-// 10 o más piezas se atienden con cotización para equipos.
-export const MAX_CARDS_PER_PRODUCT = 9;
+// 5 o más piezas usan el precio bulk; 10 o más también se pueden comprar en línea
+// (la cotización de equipo es opcional).
+export const MAX_CARDS_PER_PRODUCT = 100;
 
 export const cardTier = (totalQty: number): CardTier => {
   if (totalQty >= 5) return 'bulk';
