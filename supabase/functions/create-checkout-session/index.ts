@@ -8,6 +8,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import {
   CARD_PRODUCTS,
   GOOGLE_PRODUCT,
+  MAX_GOOGLE_CARDS,
+  googleTier,
   MAX_CARDS_PER_PRODUCT,
   MAX_FILE_BYTES,
   FILES_BUCKET,
@@ -67,12 +69,23 @@ const validReviewLink = (value: unknown) => {
 
 const toCents = (pesos: number) => Math.round(pesos * 100);
 
+// Tarjetas de Google de un renglón. Los carritos anteriores mandaban { pack, qty } (paquetes);
+// los actuales mandan solo qty (tarjetas).
+const googleCards = (raw: IncomingItem): number | null => {
+  if (raw.pack !== undefined && raw.pack !== null) {
+    const pack = Number(raw.pack);
+    if (![1, 2, 5, 10].includes(pack) || !isInt(raw.qty, 1, 10)) return null;
+    return pack * raw.qty;
+  }
+  return isInt(raw.qty, 1, MAX_GOOGLE_CARDS) ? raw.qty : null;
+};
+
 interface PreparedItem {
   position: number;
   productId: 'pvc' | 'metal' | 'google';
   productName: string;
   stripeProductId: string;
-  stripePriceId: string;
+  stripePriceId: string | null;
   pricingTier: string;
   packSize: number | null;
   quantity: number;
@@ -97,6 +110,13 @@ const prepareItems = (rawItems: unknown): PreparedItem[] => {
     if ((raw.product === 'pvc' || raw.product === 'metal') && isInt(raw.qty, 1, MAX_CARDS_PER_PRODUCT)) {
       cardTotals[raw.product] += raw.qty;
     }
+  }
+  let googleTotal = 0;
+  for (const raw of rawItems as IncomingItem[]) {
+    if (raw.product === 'google') googleTotal += googleCards(raw) ?? 0;
+  }
+  if (googleTotal > MAX_GOOGLE_CARDS) {
+    throw new CheckoutError('INVALID_QTY', `El máximo por pedido es de ${MAX_GOOGLE_CARDS} tarjetas de reseñas; para más solicita una cotización.`);
   }
   for (const [productId, total] of Object.entries(cardTotals)) {
     if (total > MAX_CARDS_PER_PRODUCT) {
@@ -146,9 +166,9 @@ const prepareItems = (rawItems: unknown): PreparedItem[] => {
     }
 
     if (raw.product === 'google') {
-      const pack = GOOGLE_PRODUCT.packs[Number(raw.pack)];
-      if (!pack) throw new CheckoutError('INVALID_PACK', 'Paquete no válido.');
-      if (!isInt(raw.qty, 1, 10)) throw new CheckoutError('INVALID_QTY', 'Cantidad no válida.');
+      const cards = googleCards(raw);
+      if (!cards) throw new CheckoutError('INVALID_QTY', 'Cantidad no válida.');
+      const tier = googleTier(googleTotal);
       // El enlace es opcional: si no viene, el pedido queda con review_link_pending para pedirlo después.
       const links = (Array.isArray(raw.reviewLinks) ? raw.reviewLinks.map(validReviewLink).filter(Boolean) as string[] : []).slice(0, 10);
       return {
@@ -156,14 +176,14 @@ const prepareItems = (rawItems: unknown): PreparedItem[] => {
         productId: 'google',
         productName: GOOGLE_PRODUCT.name,
         stripeProductId: GOOGLE_PRODUCT.stripeProductId,
-        stripePriceId: pack.stripePriceId,
-        pricingTier: `pack_${raw.pack}`,
-        packSize: Number(raw.pack),
-        quantity: raw.qty,
-        cardsCount: Number(raw.pack) * raw.qty,
-        unitPrice: pack.price,
-        compareAt: pack.compareAt,
-        lineTotal: pack.price * raw.qty,
+        stripePriceId: null,
+        pricingTier: tier.id,
+        packSize: null,
+        quantity: cards,
+        cardsCount: cards,
+        unitPrice: tier.price,
+        compareAt: tier.compareAt,
+        lineTotal: tier.price * cards,
         design: null,
         file: null,
         reviewLinks: links,
@@ -207,7 +227,7 @@ Deno.serve(async (request) => {
       product_id: item.productId,
       product_name: item.productName,
       stripe_product_id: item.stripeProductId,
-      stripe_price_id: item.stripePriceId,
+      stripe_price_id: item.stripePriceId ?? `price_data:${item.pricingTier}`,
       pricing_tier: item.pricingTier,
       pack_size: item.packSize,
       quantity: item.quantity,
@@ -255,9 +275,14 @@ Deno.serve(async (request) => {
       uploads.push({ position: item.position, signedUrl: signed.signedUrl, path });
     }
 
-    // 5. Sesión de Stripe Checkout (un renglón por precio de Stripe)
+    // 5. Sesión de Stripe Checkout (un renglón por precio de Stripe; Google usa price_data por rango)
     const lineItems = new Map<string, number>();
-    for (const item of items) lineItems.set(item.stripePriceId, (lineItems.get(item.stripePriceId) || 0) + item.quantity);
+    const priceData = new Map<string, { productId: string; unitPrice: number }>();
+    for (const item of items) {
+      const key = item.stripePriceId ?? `price_data:${item.pricingTier}`;
+      if (!item.stripePriceId) priceData.set(key, { productId: item.stripeProductId, unitPrice: item.unitPrice });
+      lineItems.set(key, (lineItems.get(key) || 0) + item.quantity);
+    }
 
     const site = siteUrl();
     const returnPage = cleanText(context.page, 300);
@@ -267,7 +292,12 @@ Deno.serve(async (request) => {
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       locale: 'es',
-      line_items: [...lineItems].map(([price, quantity]) => ({ price, quantity })),
+      line_items: [...lineItems].map(([key, quantity]) => {
+        const inline = priceData.get(key);
+        return inline
+          ? { price_data: { currency: 'mxn', product: inline.productId, unit_amount: toCents(inline.unitPrice) }, quantity }
+          : { price: key, quantity };
+      }),
       client_reference_id: order.id,
       metadata,
       payment_intent_data: { metadata, description: `Pedido TapLoop #${order.order_number}` },

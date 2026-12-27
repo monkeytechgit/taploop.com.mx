@@ -3980,3 +3980,40 @@ button:disabled,
   .pdp-buy .pdp-option__price strong { font-size: 19px; }
 }
 .pdp-buy .pdp-option--team .pdp-option__price { order: 4; }
+
+/* ---------- Carga de logo opcional (horizontal) y resumen corto ---------- */
+.pdp-summary { margin: -4px 0 0; color: #555; font-size: 15px; line-height: 1.6; }
+.pdp-summary s { color: #888; }
+.pdp-logo { display: grid; gap: 12px; }
+.pdp-buy .pdp-upload {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px;
+  text-align: left;
+  border-radius: 18px;
+}
+.pdp-upload__icon { display: grid; place-items: center; width: 56px; height: 56px; color: #111; font-size: 20px; background: #f3f3f3; border-radius: 14px; transition: color .2s, background-color .2s; }
+.pdp-upload:hover .pdp-upload__icon,
+.pdp-upload.is-dragging .pdp-upload__icon { color: var(--orange); background: #fff; }
+.pdp-upload__text { display: grid; gap: 4px; min-width: 0; }
+.pdp-upload__text strong { color: #111; font-size: 17px; }
+.pdp-upload__text > span { color: #666; font-size: 14px; line-height: 1.5; }
+@container pdpbuy (max-width: 380px) {
+  .pdp-buy .pdp-upload { grid-template-columns: 46px 1fr; gap: 14px; padding: 16px; }
+  .pdp-upload__icon { width: 46px; height: 46px; font-size: 18px; }
+  .pdp-upload__text strong { font-size: 16px; }
+}
+.pdp-after-buy { display: flex; gap: 10px; align-items: flex-start; margin: -4px 0 0; padding: 0 4px; color: #666; font-size: 14px; line-height: 1.55; }
+.pdp-after-buy i { margin-top: 3px; color: #999; }
+.pdp-after-buy strong { color: #333; }
+/* Promo sin borde (no confundir con la zona de carga) y carga en gris */
+.pdp-logo .pdp-promo { padding: 4px 2px 0; background: none; border: 0; border-radius: 0; }
+.pdp-buy .pdp-upload { background: #f6f6f6; border-color: #d4d4d4; }
+.pdp-buy .pdp-upload:hover,
+.pdp-buy .pdp-upload.is-dragging,
+.pdp-buy .pdp-upload:focus-within { background: #efefef; border-color: #b5b5b5; }
+.pdp-buy .pdp-upload .pdp-upload__icon { background: #fff; color: #111; }
+.pdp-buy .pdp-upload:hover .pdp-upload__icon { color: #111; }
+.pdp-buy .pdp-option__price strong small { color: #666; font-size: 13px; font-weight: 600; }

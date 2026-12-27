@@ -42,15 +42,19 @@
       menuTitle: 'Tarjeta para reseñas de Google',
       menuText: 'Tus clientes te califican con un toque.',
       tagline: 'Tus clientes te califican en Google con un toque o escaneando el QR.',
-      packs: {
-        1: { price: 549, compare: 899 },
-        2: { price: 749, compare: 1098 },
-        5: { price: 1299, compare: 2745 },
-        10: { price: 1999, compare: 5490 }
-      }
+      price: 549,
+      compare: 899,
+      // Precio por tarjeta según el total de tarjetas de Google en el carrito (igual que el servidor).
+      tiers: [
+        { min: 10, price: 200, compare: 549 },
+        { min: 5, price: 260, compare: 549 },
+        { min: 2, price: 374, compare: 549 },
+        { min: 1, price: 549, compare: 899 }
+      ]
     }
   };
   const isPack = (product) => product?.kind === 'pack';
+  const googleTier = (totalCards) => PRODUCTS.google.tiers.find((tier) => totalCards >= tier.min) || PRODUCTS.google.tiers[PRODUCTS.google.tiers.length - 1];
   const CARD_PRODUCTS = Object.values(PRODUCTS).filter((product) => !isPack(product));
 
   const TEAM_MIN = 10;
@@ -59,7 +63,7 @@
   const MAX_LOGO_BYTES = 10 * 1024 * 1024;
   const MAX_STORED_LOGO_BYTES = 1.5 * 1024 * 1024;
   const WHATSAPP_NUMBER = '526643053834';
-  const MAX_PACKS = 10;
+  const MAX_GOOGLE = 100;
   const PENDING_ORDER_KEY = 'taploopPendingOrder';
 
   // Supabase de TapLoop (la llave anon es pública; las tablas solo las escribe la Edge Function).
@@ -123,7 +127,13 @@
   const readCart = () => {
     try {
       const items = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-      return Array.isArray(items) ? items.filter((item) => PRODUCTS[item.product]) : [];
+      if (!Array.isArray(items)) return [];
+      return items.filter((item) => PRODUCTS[item.product]).map((item) => {
+        // Carritos anteriores: la tarjeta de Google se guardaba como paquetes (pack × qty).
+        if (item.pack === undefined) return item;
+        const { pack, ...rest } = item;
+        return { ...rest, qty: Math.min(Number(pack) * item.qty || 1, MAX_GOOGLE) };
+      });
     } catch {
       return [];
     }
@@ -154,14 +164,15 @@
 
   const cartSummary = (items = readCart()) => {
     const totals = qtyByProduct(items);
+    const googleTotal = items.reduce((sum, item) => sum + (isPack(PRODUCTS[item.product]) ? item.qty : 0), 0);
     const lines = items.map((item) => {
       const product = PRODUCTS[item.product];
-      const unit = isPack(product) ? product.packs[item.pack]?.price || 0 : unitPrice(product, totals[item.product]);
+      const unit = isPack(product) ? googleTier(googleTotal).price : unitPrice(product, totals[item.product]);
       return { ...item, productData: product, unit, lineTotal: unit * item.qty };
     });
     const count = items.reduce((sum, item) => sum + item.qty, 0);
     const total = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-    return { lines, totals, count, total };
+    return { lines, totals, googleTotal, count, total };
   };
 
   const newId = () => `${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
@@ -174,8 +185,8 @@
     } catch { /* el píxel nunca debe romper la tienda */ }
   };
 
-  // id de Meta por producto: pvc, metal, google-1, google-10…
-  const metaContentId = (item) => (isPack(PRODUCTS[item.product]) ? `${item.product}-${item.pack}` : item.product);
+  // id de Meta por producto: pvc, metal, google.
+  const metaContentId = (item) => item.product;
 
   const metaCartData = (summary = cartSummary()) => ({
     value: summary.total,
@@ -212,28 +223,28 @@
     });
   };
 
-  // Tarjeta para reseñas de Google: paquetes de 1, 2, 5 o 10 tarjetas.
-  const addPackToCart = (productId, pack, qty, reviewLinks = [], reviewNote = '') => {
+  // Tarjeta para reseñas de Google: precio por tarjeta según el rango (1 · 2–4 · 5–9 · 10+).
+  const addGoogleToCart = (productId, qty, reviewLinks = [], reviewNote = '') => {
     const items = readCart();
     const key = `${reviewLinks.join(',')}|${reviewNote}`;
     const existing = items.find((item) => (
-      item.product === productId && item.pack === pack && `${(item.reviewLinks || []).join(',')}|${item.reviewNote || ''}` === key
+      item.product === productId && `${(item.reviewLinks || []).join(',')}|${item.reviewNote || ''}` === key
     ));
     if (existing) {
-      existing.qty = Math.min(existing.qty + qty, MAX_PACKS);
+      existing.qty = Math.min(existing.qty + qty, MAX_GOOGLE);
     } else {
-      items.push({ id: newId(), product: productId, pack, qty, reviewLinks, reviewNote });
+      items.push({ id: newId(), product: productId, qty, reviewLinks, reviewNote });
     }
     writeCart(items);
     bumpCartBadge();
     const product = PRODUCTS[productId];
-    const price = product.packs[pack].price;
+    const price = cartSummary(items).lines.find((line) => line.product === productId)?.unit || product.price;
     trackMeta('AddToCart', {
       value: price * qty,
-      content_name: `${product.name} (paquete de ${pack})`,
+      content_name: product.name,
       content_type: 'product',
-      content_ids: [`${productId}-${pack}`],
-      contents: [{ id: `${productId}-${pack}`, quantity: qty, item_price: price }]
+      content_ids: [productId],
+      contents: [{ id: productId, quantity: qty, item_price: price }]
     });
   };
 
@@ -241,7 +252,7 @@
     const items = readCart();
     const item = items.find((entry) => entry.id === id);
     if (!item) return;
-    item.qty = Math.min(Math.max(1, item.qty + delta), isPack(PRODUCTS[item.product]) ? MAX_PACKS : 99);
+    item.qty = Math.min(Math.max(1, item.qty + delta), isPack(PRODUCTS[item.product]) ? MAX_GOOGLE : 99);
     writeCart(items);
   };
 
@@ -370,7 +381,7 @@
           <a class="catalog-extra" href="${PRODUCTS.google.url}">
             <img src="${PRODUCTS.google.image}" alt="" loading="lazy" decoding="async">
             <span><small>También para tu negocio</small><strong>${PRODUCTS.google.name}</strong><em>${PRODUCTS.google.tagline}</em></span>
-            <span class="catalog-extra__price">${money(PRODUCTS.google.packs[1].price)} <s>${money(PRODUCTS.google.packs[1].compare)}</s> <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></span>
+            <span class="catalog-extra__price">${money(PRODUCTS.google.price)} <s>${money(PRODUCTS.google.compare)}</s> <i aria-hidden="true" class="fa-solid fa-arrow-right"></i></span>
           </a>
           <p class="catalog-modal__team"><i aria-hidden="true" class="fa-solid fa-users"></i> ¿Equipo de ${TEAM_MIN} o más colaboradores? <button type="button" data-team-quote>Solicita cotización personalizada</button></p>
         </div>`);
@@ -413,7 +424,7 @@
 
   const lineMarkup = (line, summary) => {
     const product = line.productData;
-    if (isPack(product)) return packLineMarkup(line);
+    if (isPack(product)) return packLineMarkup(line, summary);
     const logo = line.logo;
     const designLabel = line.design === 'taploop'
       ? '<span class="cart-line__design">Diseño TapLoop</span>'
@@ -445,9 +456,8 @@
       </article>`;
   };
 
-  const packLineMarkup = (line) => {
+  const packLineMarkup = (line, summary) => {
     const product = line.productData;
-    const pack = Number(line.pack);
     let links = (line.reviewLinks || []).map((url) => `<span class="cart-line__link" title="${escapeHtml(url)}"><i aria-hidden="true" class="fa-brands fa-google"></i>${escapeHtml(url.replace(/^https?:\/\//, ''))}</span>`).join('');
     if (line.reviewNote) links += `<span class="cart-line__link"><i aria-hidden="true" class="fa-solid fa-store"></i>${escapeHtml(line.reviewNote)}</span>`;
     if (!links) links = '<span class="cart-line__logo cart-line__logo--pending"><i aria-hidden="true" class="fa-regular fa-clock"></i> Enlace: lo envías después</span>';
@@ -456,14 +466,13 @@
         <a class="cart-line__media" href="${product.url}"><img src="${product.image}" alt="${product.name}"></a>
         <div class="cart-line__info">
           <h3>${product.name}</h3>
-          <span class="cart-line__design">Paquete de ${pack} ${pack === 1 ? 'tarjeta' : 'tarjetas'}</span>
           ${links}
-          <span class="cart-line__unit">${money(line.unit)} por paquete</span>
+          <span class="cart-line__unit">${summary.googleTotal >= 2 ? `${money(line.unit)} c/u · precio por volumen` : `${money(line.unit)} c/u`}</span>
           <div class="cart-line__controls">
             <div class="qty-stepper qty-stepper--small">
-              <button type="button" data-line-minus="${line.id}" aria-label="Quitar un paquete">−</button>
+              <button type="button" data-line-minus="${line.id}" aria-label="Quitar una">−</button>
               <span>${line.qty}</span>
-              <button type="button" data-line-plus="${line.id}" aria-label="Agregar un paquete">+</button>
+              <button type="button" data-line-plus="${line.id}" aria-label="Agregar una">+</button>
             </div>
             <button class="cart-line__remove" type="button" data-line-remove="${line.id}">Quitar</button>
           </div>
@@ -532,7 +541,7 @@
   const whatsappOrderUrl = () => {
     const summary = cartSummary();
     const lines = summary.lines.map((line) => (isPack(line.productData)
-      ? `• ${line.qty} × ${line.productData.name}, paquete de ${line.pack} (${money(line.unit)}) — enlace: ${[...(line.reviewLinks || []), line.reviewNote].filter(Boolean).join(', ') || 'lo envío después'}`
+      ? `• ${line.qty} × ${line.productData.name} (${money(line.unit)} c/u) — enlace: ${[...(line.reviewLinks || []), line.reviewNote].filter(Boolean).join(', ') || 'lo envío después'}`
       : `• ${line.qty} × ${line.productData.name} (${money(line.unit)} c/u) — ${line.design === 'taploop' ? 'diseño TapLoop' : `diseño personalizado, logo: ${line.logo?.name || 'lo envío después'}`}`
     ));
     const text = ['Hola, quiero hacer este pedido en TapLoop:', ...lines, `Total: ${money(summary.total)} · Envío gratis`].join('\n');
@@ -583,7 +592,7 @@
       const files = await Promise.all(items.map((item) => (item.design === 'custom' && item.logo?.name ? loadFile(item.id) : null)));
       const payload = {
         items: items.map((item, index) => (isPack(PRODUCTS[item.product])
-          ? { product: item.product, pack: Number(item.pack), qty: item.qty, reviewLinks: item.reviewLinks || [], notes: item.reviewNote || '' }
+          ? { product: item.product, qty: item.qty, reviewLinks: item.reviewLinks || [], notes: item.reviewNote || '' }
           : {
             product: item.product,
             qty: item.qty,
@@ -673,8 +682,10 @@
       wasEl.textContent = money(product.compare);
       saveEl.querySelector('span').textContent = `Ahorra ${Math.round((1 - unit / product.compare) * 100)}%`;
       addLabel.textContent = money(unit * qty);
+      // Cada opción representa un rango: 1 · 2 a 4 · 5 o más.
+      const tier = qty >= BULK_MIN ? BULK_MIN : qty >= 2 ? 2 : 1;
       options.forEach((option) => {
-        const selected = Number(option.value) === qty;
+        const selected = Number(option.value) === tier;
         option.checked = selected;
         option.closest('.pdp-option').classList.toggle('is-active', selected);
       });
@@ -698,6 +709,12 @@
     });
     qtyInput.addEventListener('change', () => {
       teamHint.hidden = (parseInt(qtyInput.value, 10) || 1) < TEAM_MIN;
+      update();
+    });
+    // Mientras se escribe la cantidad, el precio y el rango cambian sin esperar a salir del campo.
+    qtyInput.addEventListener('input', () => {
+      if (!(parseInt(qtyInput.value, 10) > 0)) return;
+      teamHint.hidden = parseInt(qtyInput.value, 10) < TEAM_MIN;
       update();
     });
     options.forEach((option) => option.addEventListener('change', () => {
@@ -753,15 +770,16 @@
     }));
     dropzone.addEventListener('drop', (event) => acceptFile(event.dataTransfer?.files?.[0]));
     // Diseño: TapLoop o personalizado (muestra la carga de logo).
-    let design = root.querySelector('[data-design-option]:checked')?.value || 'taploop';
+    // Sin selector de diseño: siempre es personalizado (el logo se sube ahora o se envía después).
+    let design = root.querySelector('[data-design-option]:checked')?.value || 'custom';
     const logoWrap = root.querySelector('[data-logo-wrap]');
     const taploopNote = root.querySelector('[data-design-note-taploop]');
     const showDesign = () => {
       root.querySelectorAll('[data-design-option]').forEach((option) => {
         option.closest('.pdp-design').classList.toggle('is-active', option.checked);
       });
-      logoWrap.hidden = design !== 'custom';
-      taploopNote.hidden = design === 'custom';
+      if (logoWrap) logoWrap.hidden = design !== 'custom';
+      if (taploopNote) taploopNote.hidden = design === 'custom';
     };
     root.querySelectorAll('[data-design-option]').forEach((option) => option.addEventListener('change', () => {
       design = option.value;
@@ -811,7 +829,7 @@
     });
   };
 
-  /* ---------- Página de la tarjeta para reseñas de Google (paquetes) ---------- */
+  /* ---------- Página de la tarjeta para reseñas de Google (precio por rango) ---------- */
 
   const setupPackBox = (root) => {
     const product = PRODUCTS[root.dataset.pdpPack];
@@ -824,22 +842,26 @@
     const addLabel = root.querySelector('[data-add-label]');
     const options = root.querySelectorAll('[data-pack-option]');
     const linksInput = root.querySelector('[data-review-links]');
-    const clampPacks = (value) => Math.min(Math.max(parseInt(value, 10) || 1, 1), MAX_PACKS);
-    const selectedPack = () => Number(root.querySelector('[data-pack-option]:checked')?.value || 1);
+    const clampCards = (value) => Math.min(Math.max(parseInt(value, 10) || 1, 1), MAX_GOOGLE);
 
+    // Cada opción es un rango (1 · 2–4 · 5–9 · 10+); el stepper define cuántas tarjetas exactas.
     const update = () => {
-      const pack = selectedPack();
-      const { price, compare } = product.packs[pack];
-      const qty = clampPacks(qtyInput.value);
+      const qty = clampCards(qtyInput.value);
       qtyInput.value = qty;
-      priceEl.textContent = money(price);
+      const tier = googleTier(qty);
+      const { price, compare } = tier;
+      priceEl.textContent = qty >= 2 ? `${money(price)} c/u` : money(price);
       wasEl.textContent = money(compare);
       saveEl.querySelector('span').textContent = `Ahorra ${Math.round((1 - price / compare) * 100)}%`;
-      noteEl.textContent = pack === 1
+      noteEl.textContent = qty === 1
         ? 'Precio por tarjeta · envío gratis incluido'
-        : `${money(Math.round(price / pack))} por tarjeta · envío gratis incluido`;
+        : `Precio por tarjeta al llevar ${qty} · envío gratis incluido`;
       addLabel.textContent = money(price * qty);
-      options.forEach((option) => option.closest('.pdp-option').classList.toggle('is-active', option.checked));
+      options.forEach((option) => {
+        const selected = Number(option.value) === tier.min;
+        option.checked = selected;
+        option.closest('.pdp-option').classList.toggle('is-active', selected);
+      });
       [priceEl, saveEl].forEach((element) => {
         element.classList.remove('is-updating');
         void element.offsetWidth;
@@ -864,13 +886,14 @@
       return { links: links.slice(0, 10), note: notes.join(', ').slice(0, 300) };
     };
 
-    options.forEach((option) => option.addEventListener('change', update));
-    root.querySelector('[data-qty-minus]').addEventListener('click', () => { qtyInput.value = clampPacks(qtyInput.value) - 1; update(); });
-    root.querySelector('[data-qty-plus]').addEventListener('click', () => { qtyInput.value = clampPacks(qtyInput.value) + 1; update(); });
+    options.forEach((option) => option.addEventListener('change', () => { qtyInput.value = option.value; update(); }));
+    root.querySelector('[data-qty-minus]').addEventListener('click', () => { qtyInput.value = clampCards(qtyInput.value) - 1; update(); });
+    root.querySelector('[data-qty-plus]').addEventListener('click', () => { qtyInput.value = clampCards(qtyInput.value) + 1; update(); });
     qtyInput.addEventListener('change', update);
+    qtyInput.addEventListener('input', () => { if (parseInt(qtyInput.value, 10) > 0) update(); });
     const add = () => {
       const { links, note } = readLinks();
-      addPackToCart(product.id, selectedPack(), clampPacks(qtyInput.value), links, note);
+      addGoogleToCart(product.id, clampCards(qtyInput.value), links, note);
       return true;
     };
 
@@ -887,18 +910,15 @@
 
     qtyInput.value = qtyInput.defaultValue;
     options.forEach((option) => { option.checked = option.defaultChecked; });
-    // Paquete preseleccionado desde un enlace (?pack=5).
-    const urlPack = new URLSearchParams(window.location.search).get('pack');
-    if (urlPack && product.packs[urlPack]) {
-      const preset = root.querySelector(`[data-pack-option][value="${urlPack}"]`);
-      if (preset) preset.checked = true;
-    }
+    // Cantidad preseleccionada desde un enlace (?pack=5).
+    const urlPack = parseInt(new URLSearchParams(window.location.search).get('pack'), 10);
+    if (urlPack > 0) qtyInput.value = clampCards(urlPack);
     update();
     trackMeta('ViewContent', {
-      value: product.packs[1].price,
+      value: product.price,
       content_name: product.name,
       content_type: 'product',
-      content_ids: Object.keys(product.packs).map((pack) => `${product.id}-${pack}`)
+      content_ids: [product.id]
     });
   };
 
@@ -1071,7 +1091,7 @@
           <strong>${product.menuTitle}</strong>
           <small>${product.menuText}</small>
           <em>${isPack(product)
-            ? `${money(product.packs[1].price)} <s>${money(product.packs[1].compare)}</s>`
+            ? `${money(product.price)} <s>${money(product.compare)}</s>`
             : `${money(product.single)} <s>${money(product.compare)}</s>`}</em>
         </span>
         <i aria-hidden="true" class="fa-solid fa-arrow-right nav-dropdown__arrow"></i>

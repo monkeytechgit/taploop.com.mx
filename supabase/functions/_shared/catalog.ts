@@ -14,11 +14,20 @@ interface CardProduct {
   tiers: Record<CardTier, { price: number; stripePriceId: string }>;
 }
 
-interface PackProduct {
+interface GoogleTier {
+  id: 'g_1' | 'g_2_4' | 'g_5_9' | 'g_10';
+  min: number;
+  price: number;
+  compareAt: number;
+}
+
+interface GoogleProduct {
   id: 'google';
   name: string;
   stripeProductId: string;
-  packs: Record<number, { price: number; compareAt: number; stripePriceId: string }>;
+  // Precio por tarjeta según el total de tarjetas de Google en el pedido (de mayor a menor mínimo).
+  // Se cobra con price_data en Stripe, así que no requiere un Price por rango.
+  tiers: GoogleTier[];
 }
 
 export const CARD_PRODUCTS: Record<CardProductId, CardProduct> = {
@@ -46,17 +55,23 @@ export const CARD_PRODUCTS: Record<CardProductId, CardProduct> = {
   },
 };
 
-export const GOOGLE_PRODUCT: PackProduct = {
+export const GOOGLE_PRODUCT: GoogleProduct = {
   id: 'google',
   name: 'Tarjeta NFC para reseñas de Google',
   stripeProductId: 'prod_V8Lw75ldJOXvZw',
-  packs: {
-    1: { price: 549, compareAt: 899, stripePriceId: 'price_1Ua6jD8jI41ivumOWCopaeSa' },
-    2: { price: 749, compareAt: 1098, stripePriceId: 'price_1Ua6jN8jI41ivumO1ztgU1G7' },
-    5: { price: 1299, compareAt: 2745, stripePriceId: 'price_1Ua6jb8jI41ivumOjxZdfcMx' },
-    10: { price: 1999, compareAt: 5490, stripePriceId: 'price_1Ua6jo8jI41ivumO47gr7szb' },
-  },
+  tiers: [
+    { id: 'g_10', min: 10, price: 200, compareAt: 549 },
+    { id: 'g_5_9', min: 5, price: 260, compareAt: 549 },
+    { id: 'g_2_4', min: 2, price: 374, compareAt: 549 },
+    { id: 'g_1', min: 1, price: 549, compareAt: 899 },
+  ],
 };
+
+export const MAX_GOOGLE_CARDS = 100;
+
+export const googleTier = (totalCards: number): GoogleTier => (
+  GOOGLE_PRODUCT.tiers.find((tier) => totalCards >= tier.min) ?? GOOGLE_PRODUCT.tiers[GOOGLE_PRODUCT.tiers.length - 1]
+);
 
 // Tarjetas de presentación: el precio por pieza depende del total de esa tarjeta en el pedido.
 // 10 o más piezas se atienden con cotización para equipos.
